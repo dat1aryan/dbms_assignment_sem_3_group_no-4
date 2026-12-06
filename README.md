@@ -49,6 +49,7 @@ The schema in [`sql/schema.sql`](sql/schema.sql) defines the `jurassic_world_db`
 
 ```text
 jurassic_world_dbms/
+├── .env_example            # Template for local MySQL environment variables
 ├── db.js                   # MySQL connection pool (mysql2/promise)
 ├── server.js               # Express REST API and static UI server
 ├── package.json            # Project metadata and dependencies
@@ -75,16 +76,11 @@ jurassic_world_dbms/
    mysql -u root -p -e "source sql/schema.sql"
    mysql -u root -p -e "source sql/sample_data.sql"
    ```
-3. If your local MySQL credentials differ from the defaults in [`db.js`](db.js) and [`server.js`](server.js), create a `.env` file in the project root with the required overrides:
-
-   | Variable | Default |
-   | :--- | :--- |
-   | `DB_HOST` | `localhost` |
-   | `DB_PORT` | `3306` |
-   | `DB_USER` | `root` |
-   | `DB_PASSWORD` | *(empty)* |
-   | `DB_NAME` | `jurassic_world_db` |
-   | `PORT` | `3000` |
+3. **Required:** Create your `.env` file from [`.env_example`](.env_example) and set your local MySQL password (`DB_PASSWORD`):
+   ```powershell
+   Copy-Item .env_example .env
+   ```
+   Open `.env` and replace `your_mysql_password` with your MySQL `root` password (or leave it empty after `=` if your local MySQL has no password).
 
 4. Install dependencies and start the server:
    ```powershell
