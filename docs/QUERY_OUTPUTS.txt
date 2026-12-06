@@ -1,0 +1,601 @@
+JURASSIC WORLD - DINOSAUR PARK MANAGEMENT SYSTEM
+Verified MySQL 8.0.46 Query and Transaction Outputs
+========================================================================
+
+Q1: Basic SELECT - List all dinosaurs
+-------------------------------------
+SELECT dino_id, dino_name, gender, weight_kg, health_status
+FROM dinosaurs
+ORDER BY dino_id;
+
++---------+------------+--------+-----------+---------------+
+| dino_id | dino_name  | gender | weight_kg | health_status |
++---------+------------+--------+-----------+---------------+
+|       1 | Rexy       | Female |   8200.00 | Healthy       |
+|       2 | Bull       | Male   |   7800.00 | Healthy       |
+|       3 | Junior     | Male   |   2400.00 | Healthy       |
+|       4 | Blue       | Female |    185.50 | Healthy       |
+|       5 | Delta      | Female |    178.00 | Injured       |
+|       6 | Echo       | Female |    172.00 | Healthy       |
+|       7 | Beta       | Female |     42.50 | Healthy       |
+|       8 | Trixie     | Female |   6100.00 | Healthy       |
+|       9 | Spike      | Male   |   6500.00 | Sick          |
+|      10 | Cera       | Female |   1150.00 | Healthy       |
+|      11 | Bella      | Female |  28500.00 | Healthy       |
+|      12 | Brachy     | Male   |  31000.00 | Healthy       |
+|      13 | Littlefoot | Male   |   4200.00 | Healthy       |
+|      14 | Mosa       | Female |  14500.00 | Healthy       |
+|      15 | Stego      | Male   |   3400.00 | Healthy       |
+|      16 | Galli      | Female |    440.00 | Healthy       |
+|      17 | I-Rex      | Female |   9100.00 | Quarantine    |
++---------+------------+--------+-----------+---------------+
+
+
+Q2: Calculated Column & ORDER BY - Monthly food estimate per species
+--------------------------------------------------------------------
+SELECT species_id, species_name, avg_daily_food_kg, ROUND(avg_daily_food_kg * 30, 2) AS monthly_food_kg
+FROM species
+ORDER BY monthly_food_kg DESC;
+
++------------+-------------------+-------------------+-----------------+
+| species_id | species_name      | avg_daily_food_kg | monthly_food_kg |
++------------+-------------------+-------------------+-----------------+
+|          5 | Mosasaurus        |            310.00 |         9300.00 |
+|          4 | Brachiosaurus     |            280.00 |         8400.00 |
+|          8 | Indominus Rex     |            165.00 |         4950.00 |
+|          1 | Tyrannosaurus Rex |            120.00 |         3600.00 |
+|          3 | Triceratops       |             95.00 |         2850.00 |
+|          6 | Stegosaurus       |             80.00 |         2400.00 |
+|          7 | Gallimimus        |             22.00 |          660.00 |
+|          2 | Velociraptor      |             18.00 |          540.00 |
++------------+-------------------+-------------------+-----------------+
+
+
+Q3: WHERE with AND/OR - Active Zone A or Zone B enclosures with >= 10 kV
+------------------------------------------------------------------------
+SELECT enclosure_id, enclosure_name, zone_code, fence_voltage_kv, status
+FROM enclosures
+WHERE status = 'Active' AND (zone_code = 'Zone A' OR zone_code = 'Zone B') AND fence_voltage_kv >= 10;
+
++--------------+----------------+-----------+------------------+--------+
+| enclosure_id | enclosure_name | zone_code | fence_voltage_kv | status |
++--------------+----------------+-----------+------------------+--------+
+|            1 | T-Rex Kingdom  | Zone A    |             15.0 | Active |
+|            2 | Raptor Paddock | Zone A    |             12.5 | Active |
++--------------+----------------+-----------+------------------+--------+
+
+
+Q4: DISTINCT - Unique visitor cities
+------------------------------------
+SELECT DISTINCT city
+FROM visitors
+ORDER BY city ASC;
+
++------------+
+| city       |
++------------+
+| Bengaluru  |
+| Chandigarh |
+| Delhi      |
+| Mumbai     |
+| Pune       |
+| Shimla     |
+| Solan      |
++------------+
+
+
+Q5: BETWEEN & ORDER BY - Staff earning between 55000 and 90000
+--------------------------------------------------------------
+SELECT staff_id, full_name, role, salary
+FROM staff
+WHERE salary BETWEEN 55000 AND 90000
+ORDER BY salary DESC;
+
++----------+-------------------+--------------+----------+
+| staff_id | full_name         | role         | salary   |
++----------+-------------------+--------------+----------+
+|        5 | Dr. Gerry Harding | Veterinarian | 88000.00 |
+|        7 | Vic Hoskins       | Security     | 82000.00 |
+|        2 | Owen Grady        | Keeper       | 74000.00 |
+|        8 | Robert Muldoon    | Security     | 71000.00 |
+|        6 | Barry Sembene     | Keeper       | 62000.00 |
+|        9 | Lowery Cruthers   | Security     | 58000.00 |
++----------+-------------------+--------------+----------+
+
+
+Q6: LIKE - Dinosaurs starting with B or ending with y
+-----------------------------------------------------
+SELECT dino_id, dino_name, health_status
+FROM dinosaurs
+WHERE dino_name LIKE 'B%' OR dino_name LIKE '%y'
+ORDER BY dino_name;
+
++---------+-----------+---------------+
+| dino_id | dino_name | health_status |
++---------+-----------+---------------+
+|      11 | Bella     | Healthy       |
+|       7 | Beta      | Healthy       |
+|       4 | Blue      | Healthy       |
+|      12 | Brachy    | Healthy       |
+|       2 | Bull      | Healthy       |
+|       1 | Rexy      | Healthy       |
++---------+-----------+---------------+
+
+
+Q7: IS NULL - Unresolved security incidents
+-------------------------------------------
+SELECT s.incident_id, e.enclosure_name, s.incident_type, s.severity, s.status, s.incident_time
+FROM security_incidents s
+INNER JOIN enclosures e ON s.enclosure_id = e.enclosure_id
+WHERE s.resolved_at IS NULL
+ORDER BY s.incident_time;
+
++-------------+-------------------+-------------------+----------+-----------+---------------------+
+| incident_id | enclosure_name    | incident_type     | severity | status    | incident_time       |
++-------------+-------------------+-------------------+----------+-----------+---------------------+
+|           5 | Indominus Paddock | Escape            | Critical | Contained | 2026-11-29 23:45:00 |
+|           3 | Gyrosphere Valley | Medical Emergency | Medium   | Contained | 2026-11-30 09:05:00 |
+|           7 | Raptor Paddock    | Fence Breach      | High     | Open      | 2026-12-05 18:20:00 |
++-------------+-------------------+-------------------+----------+-----------+---------------------+
+
+
+Q8: IS NOT NULL - Vet records with scheduled follow-up dates
+------------------------------------------------------------
+SELECT v.record_id, d.dino_name, v.visit_date, v.diagnosis, v.follow_up_date
+FROM vet_records v
+INNER JOIN dinosaurs d ON v.dino_id = d.dino_id
+WHERE v.follow_up_date IS NOT NULL
+ORDER BY v.follow_up_date ASC;
+
++-----------+-----------+------------+------------------------------+----------------+
+| record_id | dino_name | visit_date | diagnosis                    | follow_up_date |
++-----------+-----------+------------+------------------------------+----------------+
+|         6 | Spike     | 2026-11-30 | Digestive Parasite Infection | 2026-12-10     |
+|         4 | Delta     | 2026-11-28 | Sprained Right Hind Leg      | 2026-12-12     |
+|        10 | I-Rex     | 2026-12-01 | Stress Aggression Monitoring | 2026-12-14     |
+|         8 | Mosa      | 2026-10-12 | Fin Laceration               | 2026-12-15     |
++-----------+-----------+------------+------------------------------+----------------+
+
+
+Q9: Aggregate Summary - Dinosaur count, sum, avg, min, max weight
+-----------------------------------------------------------------
+SELECT COUNT(*) AS total_dinosaurs, SUM(weight_kg) AS total_weight_kg, ROUND(AVG(weight_kg), 2) AS avg_weight_kg, MIN(weight_kg) AS min_weight_kg, MAX(weight_kg) AS max_weight_kg
+FROM dinosaurs;
+
++-----------------+-----------------+---------------+---------------+---------------+
+| total_dinosaurs | total_weight_kg | avg_weight_kg | min_weight_kg | max_weight_kg |
++-----------------+-----------------+---------------+---------------+---------------+
+|              17 |       123868.00 |       7286.35 |         42.50 |      31000.00 |
++-----------------+-----------------+---------------+---------------+---------------+
+
+
+Q10: Aggregate with WHERE - Active bookings and total revenue
+-------------------------------------------------------------
+SELECT COUNT(*) AS active_bookings, SUM(num_tickets) AS total_tickets_sold, SUM(total_amount) AS total_revenue
+FROM ticket_bookings
+WHERE booking_status <> 'Cancelled';
+
++-----------------+--------------------+---------------+
+| active_bookings | total_tickets_sold | total_revenue |
++-----------------+--------------------+---------------+
+|              12 |                 31 |      47420.00 |
++-----------------+--------------------+---------------+
+
+
+Q11: GROUP BY - Dinosaur count and average weight per diet type
+---------------------------------------------------------------
+SELECT s.diet_type, COUNT(d.dino_id) AS dinosaur_count, ROUND(AVG(d.weight_kg), 2) AS avg_weight_kg
+FROM species s
+INNER JOIN dinosaurs d ON s.species_id = d.species_id
+GROUP BY s.diet_type
+ORDER BY dinosaur_count DESC;
+
++-----------+----------------+---------------+
+| diet_type | dinosaur_count | avg_weight_kg |
++-----------+----------------+---------------+
+| Carnivore |              8 |       3509.75 |
+| Herbivore |              7 |      11550.00 |
+| Piscivore |              1 |      14500.00 |
+| Omnivore  |              1 |        440.00 |
++-----------+----------------+---------------+
+
+
+Q12: GROUP BY & HAVING - Enclosures housing more than 2 dinosaurs
+-----------------------------------------------------------------
+SELECT e.enclosure_id, e.enclosure_name, e.max_capacity, COUNT(d.dino_id) AS current_dinosaurs
+FROM enclosures e
+INNER JOIN dinosaurs d ON e.enclosure_id = d.enclosure_id
+GROUP BY e.enclosure_id, e.enclosure_name, e.max_capacity
+HAVING COUNT(d.dino_id) > 2
+ORDER BY current_dinosaurs DESC;
+
++--------------+-------------------+--------------+-------------------+
+| enclosure_id | enclosure_name    | max_capacity | current_dinosaurs |
++--------------+-------------------+--------------+-------------------+
+|            2 | Raptor Paddock    |            6 |                 4 |
+|            3 | Gyrosphere Valley |           12 |                 4 |
+|            1 | T-Rex Kingdom     |            4 |                 3 |
++--------------+-------------------+--------------+-------------------+
+
+
+Q13: GROUP BY & HAVING - Attractions with active revenue above 5000
+-------------------------------------------------------------------
+SELECT a.attraction_id, a.attraction_name, SUM(tb.num_tickets) AS tickets_sold, SUM(tb.total_amount) AS revenue
+FROM attractions a
+INNER JOIN ticket_bookings tb ON a.attraction_id = tb.attraction_id
+WHERE tb.booking_status <> 'Cancelled'
+GROUP BY a.attraction_id, a.attraction_name
+HAVING SUM(tb.total_amount) > 5000
+ORDER BY revenue DESC;
+
++---------------+-------------------------+--------------+----------+
+| attraction_id | attraction_name         | tickets_sold | revenue  |
++---------------+-------------------------+--------------+----------+
+|             3 | Gyrosphere Valley Tour  |            7 | 16000.00 |
+|             4 | Mosasaurus Feeding Show |            6 | 11520.00 |
+|             1 | T-Rex Kingdom Viewing   |            6 |  8100.00 |
+|             2 | Raptor Training Show    |            5 |  7200.00 |
++---------------+-------------------------+--------------+----------+
+
+
+Q14: INNER JOIN (3 tables) - Dinosaurs with species and enclosure details
+-------------------------------------------------------------------------
+SELECT d.dino_name, s.species_name, s.danger_level, e.enclosure_name, e.zone_code
+FROM dinosaurs d
+INNER JOIN species s ON d.species_id = s.species_id
+INNER JOIN enclosures e ON d.enclosure_id = e.enclosure_id
+ORDER BY d.dino_id;
+
++------------+-------------------+--------------+--------------------+-----------+
+| dino_name  | species_name      | danger_level | enclosure_name     | zone_code |
++------------+-------------------+--------------+--------------------+-----------+
+| Rexy       | Tyrannosaurus Rex | Extreme      | T-Rex Kingdom      | Zone A    |
+| Bull       | Tyrannosaurus Rex | Extreme      | T-Rex Kingdom      | Zone A    |
+| Junior     | Tyrannosaurus Rex | Extreme      | T-Rex Kingdom      | Zone A    |
+| Blue       | Velociraptor      | High         | Raptor Paddock     | Zone A    |
+| Delta      | Velociraptor      | High         | Raptor Paddock     | Zone A    |
+| Echo       | Velociraptor      | High         | Raptor Paddock     | Zone A    |
+| Beta       | Velociraptor      | High         | Raptor Paddock     | Zone A    |
+| Trixie     | Triceratops       | Medium       | Gyrosphere Valley  | Zone B    |
+| Spike      | Triceratops       | Medium       | Gyrosphere Valley  | Zone B    |
+| Cera       | Triceratops       | Medium       | Gentle Giants Zone | Zone B    |
+| Bella      | Brachiosaurus     | Low          | Gyrosphere Valley  | Zone B    |
+| Brachy     | Brachiosaurus     | Low          | Gyrosphere Valley  | Zone B    |
+| Littlefoot | Brachiosaurus     | Low          | Gentle Giants Zone | Zone B    |
+| Mosa       | Mosasaurus        | Extreme      | Jurassic Lagoon    | Zone C    |
+| Stego      | Stegosaurus       | Medium       | Herbivore Ridge    | Zone C    |
+| Galli      | Gallimimus        | Low          | Herbivore Ridge    | Zone C    |
+| I-Rex      | Indominus Rex     | Extreme      | Indominus Paddock  | Zone D    |
++------------+-------------------+--------------+--------------------+-----------+
+
+
+Q15: INNER JOIN (4 tables) - Complete feeding schedules with keeper names
+-------------------------------------------------------------------------
+SELECT d.dino_name, e.enclosure_name, fs.food_item, fs.quantity_kg, fs.feeding_time, fs.schedule_day, st.full_name AS keeper_name
+FROM feeding_schedules fs
+INNER JOIN dinosaurs d ON fs.dino_id = d.dino_id
+INNER JOIN enclosures e ON d.enclosure_id = e.enclosure_id
+INNER JOIN staff st ON fs.staff_id = st.staff_id
+ORDER BY fs.feeding_time, d.dino_name;
+
++-----------+-------------------+--------------------+-------------+--------------+--------------+---------------+
+| dino_name | enclosure_name    | food_item          | quantity_kg | feeding_time | schedule_day | keeper_name   |
++-----------+-------------------+--------------------+-------------+--------------+--------------+---------------+
+| Bella     | Gyrosphere Valley | Conifer Leaves     |      260.00 | 07:30:00     | Daily        | Barry Sembene |
+| Brachy    | Gyrosphere Valley | Conifer Leaves     |      275.00 | 08:00:00     | Daily        | Barry Sembene |
+| Trixie    | Gyrosphere Valley | Fern & Cycad Mix   |       90.00 | 08:00:00     | Daily        | Barry Sembene |
+| Spike     | Gyrosphere Valley | Fern & Cycad Mix   |       85.00 | 08:30:00     | Daily        | Barry Sembene |
+| Rexy      | T-Rex Kingdom     | Goat Carcass       |       65.00 | 09:00:00     | Daily        | Owen Grady    |
+| Bull      | T-Rex Kingdom     | Raw Beef           |       60.00 | 09:30:00     | Daily        | Owen Grady    |
+| Blue      | Raptor Paddock    | Live Pigs          |       18.00 | 10:00:00     | Daily        | Owen Grady    |
+| Delta     | Raptor Paddock    | Live Pigs          |       16.00 | 10:15:00     | Daily        | Owen Grady    |
+| Stego     | Herbivore Ridge   | Lowland Shrubs     |       78.00 | 11:00:00     | Daily        | Barry Sembene |
+| Galli     | Herbivore Ridge   | Plants & Insects   |       22.00 | 12:00:00     | Daily        | Barry Sembene |
+| Mosa      | Jurassic Lagoon   | Whole Tuna & Shark |      300.00 | 14:00:00     | Monday       | Owen Grady    |
+| Junior    | T-Rex Kingdom     | Raw Beef           |       25.00 | 16:00:00     | Daily        | Barry Sembene |
+| Echo      | Raptor Paddock    | Raw Poultry        |       16.50 | 17:00:00     | Daily        | Barry Sembene |
+| I-Rex     | Indominus Paddock | Cattle Sides       |      150.00 | 19:00:00     | Wednesday    | Owen Grady    |
++-----------+-------------------+--------------------+-------------+--------------+--------------+---------------+
+
+
+Q16: LEFT OUTER JOIN - All enclosures including empty ones
+----------------------------------------------------------
+SELECT e.enclosure_id, e.enclosure_name, e.zone_code, COUNT(d.dino_id) AS dinosaur_count
+FROM enclosures e
+LEFT OUTER JOIN dinosaurs d ON e.enclosure_id = d.enclosure_id
+GROUP BY e.enclosure_id, e.enclosure_name, e.zone_code
+ORDER BY dinosaur_count ASC, e.enclosure_id;
+
++--------------+--------------------+-----------+----------------+
+| enclosure_id | enclosure_name     | zone_code | dinosaur_count |
++--------------+--------------------+-----------+----------------+
+|            8 | Quarantine Bay     | Zone D    |              0 |
+|            4 | Jurassic Lagoon    | Zone C    |              1 |
+|            6 | Indominus Paddock  | Zone D    |              1 |
+|            5 | Gentle Giants Zone | Zone B    |              2 |
+|            7 | Herbivore Ridge    | Zone C    |              2 |
+|            1 | T-Rex Kingdom      | Zone A    |              3 |
+|            2 | Raptor Paddock     | Zone A    |              4 |
+|            3 | Gyrosphere Valley  | Zone B    |              4 |
++--------------+--------------------+-----------+----------------+
+
+
+Q17: LEFT OUTER JOIN (IS NULL) - Visitors with zero bookings
+------------------------------------------------------------
+SELECT v.visitor_id, v.full_name, v.email, v.city
+FROM visitors v
+LEFT OUTER JOIN ticket_bookings tb ON v.visitor_id = tb.visitor_id
+WHERE tb.booking_id IS NULL;
+
++------------+-------------+-----------------------+------------+
+| visitor_id | full_name   | email                 | city       |
++------------+-------------+-----------------------+------------+
+|         10 | Emma Clarke | emma.clarke@gmail.com | Chandigarh |
++------------+-------------+-----------------------+------------+
+
+
+Q18: RIGHT OUTER JOIN - All staff members including unassigned staff
+--------------------------------------------------------------------
+SELECT st.staff_id, st.full_name, st.role, e.enclosure_name, es.duty_type
+FROM enclosure_staff es
+INNER JOIN enclosures e ON es.enclosure_id = e.enclosure_id
+RIGHT OUTER JOIN staff st ON es.staff_id = st.staff_id
+ORDER BY st.staff_id, e.enclosure_name;
+
++----------+-------------------+--------------+--------------------+-------------------------+
+| staff_id | full_name         | role         | enclosure_name     | duty_type               |
++----------+-------------------+--------------+--------------------+-------------------------+
+|        1 | Dr. Henry Wu      | Scientist    | Indominus Paddock  | Genetic Observation     |
+|        2 | Owen Grady        | Keeper       | Raptor Paddock     | Behavior Training       |
+|        2 | Owen Grady        | Keeper       | T-Rex Kingdom      | Primary Feeding         |
+|        3 | Claire Dearing    | Manager      | NULL               | NULL                    |
+|        4 | Dr. Zia Rodriguez | Veterinarian | Quarantine Bay     | Isolation Medical Watch |
+|        4 | Dr. Zia Rodriguez | Veterinarian | Raptor Paddock     | Weekly Checkup          |
+|        5 | Dr. Gerry Harding | Veterinarian | Jurassic Lagoon    | Aquatic Health Watch    |
+|        6 | Barry Sembene     | Keeper       | Gentle Giants Zone | Herbivore Feeding       |
+|        6 | Barry Sembene     | Keeper       | Gyrosphere Valley  | Forage Monitoring       |
+|        6 | Barry Sembene     | Keeper       | Raptor Paddock     | Evening Care            |
+|        7 | Vic Hoskins       | Security     | Indominus Paddock  | Night Containment Watch |
+|        8 | Robert Muldoon    | Security     | Herbivore Ridge    | Fence Inspection        |
+|        8 | Robert Muldoon    | Security     | T-Rex Kingdom      | Perimeter Patrol        |
+|        9 | Lowery Cruthers   | Security     | NULL               | NULL                    |
+|       10 | Zara Young        | Guide        | Gyrosphere Valley  | Safari Tour Guide       |
+|       10 | Zara Young        | Guide        | Jurassic Lagoon    | Lagoon Show Briefings   |
++----------+-------------------+--------------+--------------------+-------------------------+
+
+
+Q19: SELF JOIN - Breeding lineage (offspring, mother, father, supervisor)
+-------------------------------------------------------------------------
+SELECT o.dino_name AS offspring_name, sp.species_name, m.dino_name AS mother_name, COALESCE(f.dino_name, 'Lab Cloned') AS father_name, br.hatch_date, st.full_name AS supervised_by
+FROM breeding_records br
+INNER JOIN dinosaurs o ON br.offspring_id = o.dino_id
+INNER JOIN species sp ON o.species_id = sp.species_id
+INNER JOIN dinosaurs m ON br.mother_id = m.dino_id
+LEFT OUTER JOIN dinosaurs f ON br.father_id = f.dino_id
+INNER JOIN staff st ON br.supervised_by = st.staff_id
+ORDER BY br.hatch_date;
+
++----------------+-------------------+-------------+-------------+------------+-------------------+
+| offspring_name | species_name      | mother_name | father_name | hatch_date | supervised_by     |
++----------------+-------------------+-------------+-------------+------------+-------------------+
+| Junior         | Tyrannosaurus Rex | Rexy        | Bull        | 2023-04-12 | Dr. Henry Wu      |
+| Littlefoot     | Brachiosaurus     | Bella       | Brachy      | 2024-01-22 | Dr. Zia Rodriguez |
+| Cera           | Triceratops       | Trixie      | Spike       | 2024-07-09 | Dr. Zia Rodriguez |
+| Beta           | Velociraptor      | Blue        | Lab Cloned  | 2025-02-18 | Dr. Henry Wu      |
++----------------+-------------------+-------------+-------------+------------+-------------------+
+
+
+Q20: Multi-table JOIN (4 tables) - Full veterinary treatment log
+----------------------------------------------------------------
+SELECT vr.record_id, d.dino_name, sp.species_name, st.full_name AS vet_name, vr.visit_date, vr.diagnosis, vr.medication, vr.treatment_cost
+FROM vet_records vr
+INNER JOIN dinosaurs d ON vr.dino_id = d.dino_id
+INNER JOIN species sp ON d.species_id = sp.species_id
+INNER JOIN staff st ON vr.vet_id = st.staff_id
+ORDER BY vr.visit_date DESC;
+
++-----------+-----------+-------------------+-------------------+------------+------------------------------+-------------------+----------------+
+| record_id | dino_name | species_name      | vet_name          | visit_date | diagnosis                    | medication        | treatment_cost |
++-----------+-----------+-------------------+-------------------+------------+------------------------------+-------------------+----------------+
+|        10 | I-Rex     | Indominus Rex     | Dr. Zia Rodriguez | 2026-12-01 | Stress Aggression Monitoring | Diazepam          |       21000.00 |
+|         6 | Spike     | Triceratops       | Dr. Zia Rodriguez | 2026-11-30 | Digestive Parasite Infection | Fenbendazole      |       16000.00 |
+|         4 | Delta     | Velociraptor      | Dr. Zia Rodriguez | 2026-11-28 | Sprained Right Hind Leg      | Meloxicam         |        9800.00 |
+|         9 | Stego     | Stegosaurus       | Dr. Zia Rodriguez | 2026-11-05 | Skin Fungal Patch            | Ketoconazole      |        3500.00 |
+|         3 | Blue      | Velociraptor      | Dr. Zia Rodriguez | 2026-10-18 | Routine Annual Checkup       | NULL              |        4500.00 |
+|         8 | Mosa      | Mosasaurus        | Dr. Gerry Harding | 2026-10-12 | Fin Laceration               | Amoxicillin       |       24000.00 |
+|         2 | Bull      | Tyrannosaurus Rex | Dr. Gerry Harding | 2026-10-02 | Left Claw Infection          | Enrofloxacin      |       14500.00 |
+|         7 | Brachy    | Brachiosaurus     | Dr. Gerry Harding | 2026-09-25 | Mild Joint Stiffness         | Chondroitin Mix   |        8500.00 |
+|         1 | Rexy      | Tyrannosaurus Rex | Dr. Zia Rodriguez | 2026-09-10 | Minor Jaw Abrasion           | Cephalexin Gel    |       12000.00 |
+|         5 | Trixie    | Triceratops       | Dr. Gerry Harding | 2026-08-14 | Horn Tip Crack               | Calcium Gluconate |        7200.00 |
++-----------+-----------+-------------------+-------------------+------------+------------------------------+-------------------+----------------+
+
+
+Q21: Scalar Subquery (AVG) - Dinosaurs heavier than park average
+----------------------------------------------------------------
+SELECT dino_id, dino_name, weight_kg
+FROM dinosaurs
+WHERE weight_kg > (SELECT AVG(weight_kg) FROM dinosaurs)
+ORDER BY weight_kg DESC;
+
++---------+-----------+-----------+
+| dino_id | dino_name | weight_kg |
++---------+-----------+-----------+
+|      12 | Brachy    |  31000.00 |
+|      11 | Bella     |  28500.00 |
+|      14 | Mosa      |  14500.00 |
+|      17 | I-Rex     |   9100.00 |
+|       1 | Rexy      |   8200.00 |
+|       2 | Bull      |   7800.00 |
++---------+-----------+-----------+
+
+
+Q22: IN Subquery - Staff who reported High or Critical incidents
+----------------------------------------------------------------
+SELECT staff_id, full_name, role
+FROM staff
+WHERE staff_id IN (SELECT reported_by FROM security_incidents WHERE severity IN ('High', 'Critical'))
+ORDER BY staff_id;
+
++----------+-------------------+--------------+
+| staff_id | full_name         | role         |
++----------+-------------------+--------------+
+|        5 | Dr. Gerry Harding | Veterinarian |
+|        7 | Vic Hoskins       | Security     |
+|        8 | Robert Muldoon    | Security     |
+|        9 | Lowery Cruthers   | Security     |
++----------+-------------------+--------------+
+
+
+Q23: Correlated Subquery (NOT EXISTS) - Healthy dinosaurs never vetted
+----------------------------------------------------------------------
+SELECT d.dino_id, d.dino_name, d.health_status
+FROM dinosaurs d
+WHERE d.health_status = 'Healthy'
+AND NOT EXISTS (SELECT 1 FROM vet_records vr WHERE vr.dino_id = d.dino_id)
+ORDER BY d.dino_id;
+
++---------+------------+---------------+
+| dino_id | dino_name  | health_status |
++---------+------------+---------------+
+|       3 | Junior     | Healthy       |
+|       6 | Echo       | Healthy       |
+|       7 | Beta       | Healthy       |
+|      10 | Cera       | Healthy       |
+|      11 | Bella      | Healthy       |
+|      13 | Littlefoot | Healthy       |
+|      16 | Galli      | Healthy       |
++---------+------------+---------------+
+
+
+Q24: Set Operator UNION - Staff involved in feeding or vet care
+---------------------------------------------------------------
+SELECT st.staff_id, st.full_name
+FROM staff st
+INNER JOIN feeding_schedules fs ON st.staff_id = fs.staff_id
+UNION
+SELECT st.staff_id, st.full_name
+FROM staff st
+INNER JOIN vet_records vr ON st.staff_id = vr.vet_id
+ORDER BY staff_id;
+
++----------+-------------------+
+| staff_id | full_name         |
++----------+-------------------+
+|        2 | Owen Grady        |
+|        4 | Dr. Zia Rodriguez |
+|        5 | Dr. Gerry Harding |
+|        6 | Barry Sembene     |
++----------+-------------------+
+
+
+Q25: Set Operator EXCEPT - Dinosaurs never involved in security incidents
+-------------------------------------------------------------------------
+SELECT dino_id
+FROM dinosaurs
+EXCEPT
+SELECT dino_id
+FROM security_incidents
+WHERE dino_id IS NOT NULL
+ORDER BY dino_id;
+
++---------+
+| dino_id |
++---------+
+|       3 |
+|       6 |
+|       7 |
+|       8 |
+|      10 |
+|      11 |
+|      12 |
+|      13 |
+|      15 |
+|      16 |
++---------+
+
+
+Q26: Set Operator INTERSECT - Enclosures with both attractions and incidents
+----------------------------------------------------------------------------
+SELECT enclosure_id
+FROM attractions
+WHERE enclosure_id IS NOT NULL
+INTERSECT
+SELECT enclosure_id
+FROM security_incidents
+ORDER BY enclosure_id;
+
++--------------+
+| enclosure_id |
++--------------+
+|            1 |
+|            2 |
+|            3 |
+|            4 |
+|            6 |
++--------------+
+
+
+Q27: UPDATE - Mark Delta as Healthy with updated weight
+-------------------------------------------------------
+UPDATE dinosaurs
+SET health_status = 'Healthy', weight_kg = 180.00
+WHERE dino_name = 'Delta';
+
++--------------+
+| rows_updated |
++--------------+
+|            1 |
++--------------+
++---------+-----------+-----------+---------------+
+| dino_id | dino_name | weight_kg | health_status |
++---------+-----------+-----------+---------------+
+|       5 | Delta     |    180.00 | Healthy       |
++---------+-----------+-----------+---------------+
+
+
+Q28: DELETE - Remove cancelled bookings created before 2026-12-01
+-----------------------------------------------------------------
+DELETE FROM ticket_bookings
+WHERE booking_status = 'Cancelled' AND booked_at < '2026-12-01 00:00:00';
+
++--------------+
+| rows_deleted |
++--------------+
+|            2 |
++--------------+
++------------+------------+---------------+----------------+---------------------+
+| booking_id | visitor_id | attraction_id | booking_status | booked_at           |
++------------+------------+---------------+----------------+---------------------+
+|         15 |          3 |             4 | Cancelled      | 2026-12-06 08:30:00 |
++------------+------------+---------------+----------------+---------------------+
+
+
+========================================================================
+ACID TRANSACTIONS OUTPUT (sql/transactions.sql)
+========================================================================
+
++---------------+-----------------------+--------------+-------------------+--------+
+| attraction_id | attraction_name       | ticket_price | max_slot_capacity | status |
++---------------+-----------------------+--------------+-------------------+--------+
+|             1 | T-Rex Kingdom Viewing |      1500.00 |                60 | Open   |
++---------------+-----------------------+--------------+-------------------+--------+
++------------+-------------+-----------------------+------------+-------------+--------------+----------------+
+| booking_id | full_name   | attraction_name       | visit_date | num_tickets | total_amount | booking_status |
++------------+-------------+-----------------------+------------+-------------+--------------+----------------+
+|         16 | Emma Clarke | T-Rex Kingdom Viewing | 2026-12-12 |           2 |      3000.00 | Confirmed      |
++------------+-------------+-----------------------+------------+-------------+--------------+----------------+
++---------+-----------+----------------+---------------+
+| dino_id | dino_name | enclosure_name | health_status |
++---------+-----------+----------------+---------------+
+|       9 | Spike     | Quarantine Bay | Quarantine    |
++---------+-----------+----------------+---------------+
++--------------+----------------+--------+
+| enclosure_id | enclosure_name | status |
++--------------+----------------+--------+
+|            2 | Raptor Paddock | Active |
++--------------+----------------+--------+
++----------------------+
+| rolled_back_vet_rows |
++----------------------+
+|                    0 |
++----------------------+
