@@ -2,7 +2,7 @@
 
 A relational database and web application for managing dinosaur species, enclosures, staff assignments, feeding schedules, veterinary records, breeding lineage, visitor ticket bookings, and security incidents. Built with MySQL 8.0 (`InnoDB`), Node.js, Express, and a plain HTML/CSS/JavaScript frontend.
 
-[](docs/preview.png)
+![](docs/preview.png)
 
 ## Academic Details
 
